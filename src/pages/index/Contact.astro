@@ -16,50 +16,59 @@
             </p>
 
 
-            <form action="#" method="post" class="flex flex-col gap-3">
+            <form action="/api/contact" method="POST" class="grid gap-5 md:grid-cols-2">
+                <div class="flex flex-col gap-2">
+                    <label for="name" class="font-semibold">Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        maxlength="100"
+                        autocomplete="name"
+                        placeholder="Enter your name"
+                        class="input-field w-full"
+                        required>
+                </div>
 
+                <div class="flex flex-col gap-2">
+                    <label for="email" class="font-semibold">Email</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        maxlength="254"
+                        autocomplete="email"
+                        placeholder="Enter your email"
+                        class="input-field w-full"
+                        required>
+                </div>
 
-                <label for="name" class="font-semibold">Name</label>
+                <div class="flex flex-col gap-2 md:col-span-2">
+                    <label for="message" class="font-semibold">Message</label>
+                    <textarea
+                        id="message"
+                        name="message"
+                        rows="5"
+                        maxlength="2000"
+                        placeholder="Write your message here..."
+                        class="input-field w-full"
+                        required></textarea>
+                </div>
 
+                <div class="honeypot" aria-hidden="true">
+                    <label for="website">Leave this field empty</label>
+                    <input
+                        id="website"
+                        name="website"
+                        type="text"
+                        tabindex="-1"
+                        autocomplete="off"
+                    />
+                </div>
 
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Enter your name"
-                    class="input-field"
-                    required>
-
-
-                <label for="email" class="font-semibold">Email</label>
-
-
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="Enter your email"
-                    class="input-field"
-                    required>
-
-
-                <label for="message" class="font-semibold">Message</label>
-
-
-                <textarea
-                    id="message"
-                    name="message"
-                    rows="5"
-                    placeholder="Write your message here..."
-                    class="input-field"
-                    required></textarea>
-
-
-                <button type="submit" class="btn-primary mt-3">
+                <button type="submit" class="btn-primary w-fit">
                     Send Message
                 </button>
-
-
             </form>
 
 
@@ -82,3 +91,14 @@
 
 
         </section>
+
+        <style>
+          .honeypot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+        </style>
