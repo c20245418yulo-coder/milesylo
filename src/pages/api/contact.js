@@ -1,5 +1,9 @@
 import { Resend } from "resend";
-import { RESEND_API_KEY, CONTACT_TO_EMAIL } from "astro:env/server";
+import {
+    RESEND_API_KEY,
+    CONTACT_FROM_EMAIL,
+    CONTACT_TO_EMAIL,
+} from "astro:env/server";
 
 export const prerender = false;
 
@@ -25,22 +29,29 @@ export async function POST({ request, redirect }) {
         return redirect("/error", 303);
     }
 
-    if (!RESEND_API_KEY || !CONTACT_TO_EMAIL) {
-        console.error("Missing RESEND_API_KEY or CONTACT_TO_EMAIL");
+    if (!RESEND_API_KEY || !CONTACT_FROM_EMAIL || !CONTACT_TO_EMAIL) {
+        console.error(
+            "Missing RESEND_API_KEY, CONTACT_FROM_EMAIL, or CONTACT_TO_EMAIL",
+        );
         return redirect("/error", 303);
     }
 
     const resend = new Resend(RESEND_API_KEY);
-    const { error } = await resend.emails.send({
-        from: "Website Contact <onboarding@resend.dev>",
-        to: CONTACT_TO_EMAIL,
-        replyTo: email,
-        subject: "New website contact message",
-        text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
-    });
+    try {
+        const { error } = await resend.emails.send({
+            from: `Website Contact <${CONTACT_FROM_EMAIL}>`,
+            to: CONTACT_TO_EMAIL,
+            replyTo: email,
+            subject: "New website contact message",
+            text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+        });
 
-    if (error) {
-        console.error(error);
+        if (error) {
+            console.error("Resend rejected the contact email:", error);
+            return redirect("/error", 303);
+        }
+    } catch (error) {
+        console.error("Contact email request failed:", error);
         return redirect("/error", 303);
     }
 
