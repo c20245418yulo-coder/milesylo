@@ -43,7 +43,6 @@ export async function POST({ request, redirect }) {
 
     const name = getField("name");
     const email = getField("email");
-    const subject = getField("subject");
     const message = getField("message");
     const emailLooksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -58,12 +57,6 @@ export async function POST({ request, redirect }) {
         errors.email = "Please enter your email address.";
     } else if (!emailLooksValid || email.length > 254) {
         errors.email = "Please enter a valid email address.";
-    }
-
-    if (!subject) {
-        errors.subject = "Please enter a subject.";
-    } else if (subject.length > 150 || /[\r\n]/.test(subject)) {
-        errors.subject = "Please enter a subject of 150 characters or fewer.";
     }
 
     if (!message) {
@@ -98,8 +91,8 @@ export async function POST({ request, redirect }) {
             from: `Website Contact <${CONTACT_FROM_EMAIL}>`,
             to: CONTACT_TO_EMAIL,
             replyTo: email,
-            subject: `Portfolio contact: ${subject}`,
-            text: `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\n\n${message}`,
+            subject: "New portfolio contact message",
+            text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
         });
 
         if (error) {
