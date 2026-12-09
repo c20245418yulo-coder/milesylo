@@ -50,8 +50,8 @@ The contact form sends email with Resend. To enable it:
 2. Create a Resend API key.
 3. Set these environment variables locally in `.env` and in Vercel's **Production** environment:
    - `RESEND_API_KEY`: your Resend API key.
-   - `CONTACT_FROM_EMAIL`: a sender address on your verified domain (for example, `contact@example.com`).
-   - `CONTACT_TO_EMAIL`: the inbox that should receive contact messages.
+   - `CONTACT_FROM_EMAIL`: a sender address on a domain verified in Resend (for example, `contact@example.com`). Resend rejects messages from unverified sender domains.
+   - `CONTACT_TO_EMAIL`: your inbox address. Contact messages are sent here, and the sender's address is set as the reply-to.
 4. Redeploy after setting the Vercel environment variables.
 
-Never commit `.env` or put the API key in client-side code. Check the Vercel function logs and Resend dashboard if a submission reaches the error page.
+Never commit `.env` or put the API key in client-side code. If a submission reaches the error page, confirm all three variables are set for the deployed Vercel environment, then check the Vercel function logs and Resend dashboard for the rejection reason.
