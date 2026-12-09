@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+export const prerender = false;
+const isInvalid = Astro.url.searchParams.get("reason") === "invalid";
 ---
 
 <BaseLayout>
@@ -9,7 +11,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </p>
     <h1 class="title">Message Not Sent</h1>
     <p class="mt-4 leading-7">
-      Your message could not be delivered. Please try again later or email me directly.
+      {isInvalid
+        ? "Please complete all fields and enter a valid email address, then try again."
+        : "Your message could not be delivered. Please try again later or email me directly."}
     </p>
     <a
       href="mailto:c20245418.yulo@csav.edu.ph"

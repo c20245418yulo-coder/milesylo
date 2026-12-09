@@ -16,7 +16,7 @@
             </p>
 
 
-            <form action="/api/contact" method="POST" class="grid gap-5 md:grid-cols-2">
+            <form id="contact-form" action="/api/contact" method="POST" class="grid gap-5 md:grid-cols-2">
                 <div class="flex flex-col gap-2">
                     <label for="name" class="font-semibold">Name</label>
                     <input
@@ -27,7 +27,9 @@
                         autocomplete="name"
                         placeholder="Enter your name"
                         class="input-field w-full"
-                        required>
+                        required
+                        aria-describedby="name-error">
+                    <p id="name-error" data-error-for="name" class="text-sm text-red-700 dark:text-yellow-300" aria-live="polite"></p>
                 </div>
 
                 <div class="flex flex-col gap-2">
@@ -40,7 +42,23 @@
                         autocomplete="email"
                         placeholder="Enter your email"
                         class="input-field w-full"
-                        required>
+                        required
+                        aria-describedby="email-error">
+                    <p id="email-error" data-error-for="email" class="text-sm text-red-700 dark:text-yellow-300" aria-live="polite"></p>
+                </div>
+
+                <div class="flex flex-col gap-2 md:col-span-2">
+                    <label for="subject" class="font-semibold">Subject</label>
+                    <input
+                        type="text"
+                        id="subject"
+                        name="subject"
+                        maxlength="150"
+                        placeholder="What would you like to discuss?"
+                        class="input-field w-full"
+                        required
+                        aria-describedby="subject-error">
+                    <p id="subject-error" data-error-for="subject" class="text-sm text-red-700 dark:text-yellow-300" aria-live="polite"></p>
                 </div>
 
                 <div class="flex flex-col gap-2 md:col-span-2">
@@ -52,7 +70,9 @@
                         maxlength="2000"
                         placeholder="Write your message here..."
                         class="input-field w-full"
-                        required></textarea>
+                        required
+                        aria-describedby="message-error"></textarea>
+                    <p id="message-error" data-error-for="message" class="text-sm text-red-700 dark:text-yellow-300" aria-live="polite"></p>
                 </div>
 
                 <div class="honeypot" aria-hidden="true">
@@ -65,6 +85,8 @@
                         autocomplete="off"
                     />
                 </div>
+
+                <p id="form-error" class="text-sm text-red-700 dark:text-yellow-300 md:col-span-2" role="alert"></p>
 
                 <button type="submit" class="btn-primary w-fit">
                     Send Message
@@ -102,3 +124,146 @@
     white-space: nowrap;
 }
         </style>
+
+        <script>
+          const contactForm = document.querySelector<HTMLFormElement>("#contact-form");
+          const submitButton = contactForm?.querySelector<HTMLButtonElement>(
+            'button[type="submit"]',
+          );
+          const fieldNames = ["name", "email", "subject", "message"];
+          const fieldLabels: Record<string, string> = {
+            name: "your name",
+            email: "your email address",
+            subject: "a subject",
+            message: "a message",
+          };
+
+          function getField(name: string) {
+            return contactForm?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+              `[name="${name}"]`,
+            );
+          }
+
+          function setFieldError(name: string, message: string) {
+            const field = getField(name);
+            const errorElement = contactForm?.querySelector<HTMLElement>(
+              `[data-error-for="${name}"]`,
+            );
+
+            if (field && errorElement) {
+              errorElement.textContent = message;
+              if (message) {
+                field.setAttribute("aria-invalid", "true");
+              } else {
+                field.removeAttribute("aria-invalid");
+              }
+            }
+          }
+
+          function getValidationMessage(field: HTMLInputElement | HTMLTextAreaElement) {
+            if (!field.value.trim()) {
+              return `Please enter ${fieldLabels[field.name]}.`;
+            }
+            if (field.validity.typeMismatch) {
+              return "Please enter a valid email address.";
+            }
+            if (field.validity.tooLong) {
+              return `${fieldLabels[field.name]} is too long.`;
+            }
+            return "";
+          }
+
+          function showServerErrors(errors: Record<string, string>) {
+            const formError = contactForm?.querySelector<HTMLElement>("#form-error");
+            if (formError) {
+              formError.textContent = errors._form ?? "";
+            }
+
+            for (const name of fieldNames) {
+              setFieldError(name, errors[name] ?? "");
+            }
+
+            const firstInvalidField = fieldNames
+              .map((name) => getField(name))
+              .find((field) => field?.getAttribute("aria-invalid") === "true");
+            firstInvalidField?.focus();
+          }
+
+          contactForm?.addEventListener("invalid", (event) => {
+            const field = event.target;
+            if (
+              field instanceof HTMLInputElement ||
+              field instanceof HTMLTextAreaElement
+            ) {
+              setFieldError(field.name, getValidationMessage(field));
+            }
+          }, true);
+
+          for (const name of fieldNames) {
+            getField(name)?.addEventListener("input", (event) => {
+              const field = event.currentTarget;
+              if (
+                field instanceof HTMLInputElement ||
+                field instanceof HTMLTextAreaElement
+              ) {
+                setFieldError(name, getValidationMessage(field));
+              }
+            });
+          }
+
+          contactForm?.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const formError = contactForm.querySelector<HTMLElement>("#form-error");
+            if (formError) {
+              formError.textContent = "";
+            }
+
+            const errors: Record<string, string> = {};
+            for (const name of fieldNames) {
+              const field = getField(name);
+              if (field) {
+                errors[name] = getValidationMessage(field);
+              }
+            }
+            showServerErrors(
+              Object.fromEntries(
+                Object.entries(errors).filter(([, message]) => message),
+              ),
+            );
+            if (Object.values(errors).some(Boolean)) {
+              return;
+            }
+
+            if (submitButton) {
+              submitButton.disabled = true;
+              submitButton.textContent = "Sending...";
+            }
+
+            try {
+              const response = await fetch(contactForm.action, {
+                method: "POST",
+                body: new FormData(contactForm),
+                headers: { Accept: "application/json" },
+              });
+
+              if (response.redirected) {
+                window.location.assign(response.url);
+                return;
+              }
+
+              if (response.status === 422) {
+                const result = await response.json();
+                showServerErrors(result.errors ?? {});
+                if (submitButton) {
+                  submitButton.disabled = false;
+                  submitButton.textContent = "Send Message";
+                }
+                return;
+              }
+
+              window.location.assign("/error");
+            } catch {
+              window.location.assign("/error");
+            }
+          });
+        </script>

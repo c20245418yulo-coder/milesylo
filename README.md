@@ -44,14 +44,10 @@ Feel free to check [our documentation](https://docs.astro.build) or jump into ou
 
 ## Contact form email setup
 
-The contact form sends email with Resend. To enable it:
+The contact form sends messages through Resend from the server-side Vercel function. Configure these environment variables in the Vercel project settings for each environment you deploy:
 
-1. Verify a domain you own in [Resend](https://resend.com/domains).
-2. Create a Resend API key.
-3. Set these environment variables locally in `.env` and in Vercel's **Production** environment:
-   - `RESEND_API_KEY`: your Resend API key.
-   - `CONTACT_FROM_EMAIL`: a sender address on a domain verified in Resend (for example, `contact@example.com`). Resend rejects messages from unverified sender domains.
-   - `CONTACT_TO_EMAIL`: your inbox address. Contact messages are sent here, and the sender's address is set as the reply-to.
-4. Redeploy after setting the Vercel environment variables.
+- `RESEND_API_KEY`: a Resend API key. Keep it server-side; never expose or commit it.
+- `CONTACT_FROM_EMAIL`: the sender address Resend should use, such as `contact@your-domain.com`. The address's domain must be verified in Resend.
+- `CONTACT_TO_EMAIL`: the inbox receiving submissions. Set this to `c20245418.yulo@csav.edu.ph`.
 
-Never commit `.env` or put the API key in client-side code. If a submission reaches the error page, confirm all three variables are set for the deployed Vercel environment, then check the Vercel function logs and Resend dashboard for the rejection reason.
+Verify a domain you own in [Resend](https://resend.com/domains), then use a sender address on that verified domain. After adding or changing the variables in Vercel, redeploy the site. The visitor's email is included as Reply-To, and a successful page is shown only after Resend returns an accepted email ID.
